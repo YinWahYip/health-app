@@ -314,35 +314,12 @@ export default function LogForm() {
       <style>{NAV_BTN_CSS}{TOOLTIP_CSS}{BARREL_ROLL_CSS}</style>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <label style={field.label}>Date · Central Time</label>
+          <span style={field.label}>Date · Central Time</span>
           {isEditing && (
             <span style={{ fontSize: 11, background: '#854d0e', color: '#fef08a', borderRadius: 4, padding: '2px 7px', fontWeight: 600 }}>
               Editing existing
             </span>
           )}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <button
-            type="button"
-            onClick={() => {
-              loadDate(shiftDate(form.log_date, -1));
-            }}
-            className="nav-btn"
-          >‹</button>
-          <input
-            type="date"
-            style={{ ...field.input, marginBottom: 0, flex: 1, textAlign: 'center' }}
-            value={form.log_date}
-            onChange={(e) => loadDate(e.target.value)}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => {
-              loadDate(shiftDate(form.log_date, 1));
-            }}
-            className="nav-btn"
-          >›</button>
         </div>
         <ActivityCalendar logs={allLogs} selectedDate={form.log_date} onSelect={loadDate} />
       </div>

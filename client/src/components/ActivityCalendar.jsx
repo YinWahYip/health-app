@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ACTIVITY_TRACKS, activeDatesByTrack, bandShape, monthGrid, shiftMonth } from './activityCalendar.js';
-import { today } from './calendarDate.js';
+import { shiftDate, today } from './calendarDate.js';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const [LOGGED, ...BAR_TRACKS] = ACTIVITY_TRACKS;
@@ -49,35 +49,45 @@ export default function ActivityCalendar({ logs, selectedDate, onSelect }) {
   const monthLabel = new Date(`${monthKey}-01T00:00:00Z`).toLocaleDateString('en-US', {
     month: 'long', year: 'numeric', timeZone: 'UTC',
   });
+  const dateLabel = new Date(`${selectedDate}T00:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
 
   return (
-    <div style={{ background: '#1e293b', borderRadius: 12, marginBottom: 16 }}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="activity-calendar-panel"
-        onClick={toggle}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '12px 14px', background: 'none', border: 'none', cursor: 'pointer',
-          color: '#e2e8f0', fontSize: 14, fontWeight: 600,
-        }}
-      >
-        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span aria-hidden="true">📅</span>Activity calendar</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {!open && (
-            <span style={{ display: 'flex', gap: 4 }} aria-hidden="true">
+    <div style={{ marginBottom: 16 }}>
+      {/* Date row: step a day with the arrows, tap the date to open the calendar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <button type="button" aria-label="Previous day" className="nav-btn" onClick={() => onSelect(shiftDate(selectedDate, -1))}>‹</button>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="activity-calendar-panel"
+          aria-label={`${dateLabel}, ${open ? 'hide' : 'show'} calendar`}
+          onClick={toggle}
+          style={{
+            flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+            padding: '12px 14px', borderRadius: 10, border: '1px solid #1e293b',
+            background: '#1e293b', color: '#f1f5f9', fontSize: 17, fontWeight: 600, cursor: 'pointer',
+          }}
+        >
+          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dateLabel}</span>
+          {selectedDate === todayDate && (
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#38bdf8' }}>TODAY</span>
+          )}
+          {!open && BAR_TRACKS.some((t) => active[t.key].has(selectedDate)) && (
+            <span style={{ display: 'flex', gap: 3 }} aria-hidden="true">
               {BAR_TRACKS.map((t) => active[t.key].has(selectedDate) && (
-                <span key={t.key} style={{ width: 14, height: 5, borderRadius: 3, background: t.color }} />
+                <span key={t.key} style={{ width: 12, height: 5, borderRadius: 3, background: t.color }} />
               ))}
             </span>
           )}
           <span aria-hidden="true" style={{
-            color: '#94a3b8', fontSize: 12, display: 'inline-block',
+            color: '#94a3b8', fontSize: 11, display: 'inline-block',
             transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none',
           }}>▼</span>
-        </span>
-      </button>
+        </button>
+        <button type="button" aria-label="Next day" className="nav-btn" onClick={() => onSelect(shiftDate(selectedDate, 1))}>›</button>
+      </div>
 
       {/* grid-rows 0fr -> 1fr animates the panel open to its natural height */}
       <div
@@ -86,7 +96,7 @@ export default function ActivityCalendar({ logs, selectedDate, onSelect }) {
         style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows 0.25s ease' }}
       >
       <div style={{ overflow: 'hidden', minHeight: 0 }}>
-      <div style={{ padding: '0 8px 12px' }}>
+      <div style={{ background: '#1e293b', borderRadius: 12, padding: '10px 8px 12px', marginTop: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <button type="button" aria-label="Previous month" style={monthBtn} onClick={() => setViewMonth(shiftMonth(viewMonth, -1))}>‹</button>
         <span style={{ fontSize: 14, fontWeight: 600, color: '#e2e8f0' }}>{monthLabel}</span>
