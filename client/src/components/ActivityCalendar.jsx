@@ -31,7 +31,14 @@ function bandEdges(shape, radius) {
   };
 }
 
+const OPEN_KEY = 'activityCalendarOpen';
+
 export default function ActivityCalendar({ logs, selectedDate, onSelect }) {
+  const [open, setOpen] = useState(() => localStorage.getItem(OPEN_KEY) === '1');
+  const toggle = () => setOpen((o) => {
+    localStorage.setItem(OPEN_KEY, o ? '0' : '1');
+    return !o;
+  });
   const [viewMonth, setViewMonth] = useState(selectedDate);
   useEffect(() => setViewMonth(selectedDate), [selectedDate]);
 
@@ -44,7 +51,42 @@ export default function ActivityCalendar({ logs, selectedDate, onSelect }) {
   });
 
   return (
-    <div style={{ background: '#1e293b', borderRadius: 12, padding: '10px 8px 12px', marginBottom: 16 }}>
+    <div style={{ background: '#1e293b', borderRadius: 12, marginBottom: 16 }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="activity-calendar-panel"
+        onClick={toggle}
+        style={{
+          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '12px 14px', background: 'none', border: 'none', cursor: 'pointer',
+          color: '#e2e8f0', fontSize: 14, fontWeight: 600,
+        }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span aria-hidden="true">📅</span>Activity calendar</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {!open && (
+            <span style={{ display: 'flex', gap: 4 }} aria-hidden="true">
+              {BAR_TRACKS.map((t) => active[t.key].has(selectedDate) && (
+                <span key={t.key} style={{ width: 14, height: 5, borderRadius: 3, background: t.color }} />
+              ))}
+            </span>
+          )}
+          <span aria-hidden="true" style={{
+            color: '#94a3b8', fontSize: 12, display: 'inline-block',
+            transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none',
+          }}>▼</span>
+        </span>
+      </button>
+
+      {/* grid-rows 0fr -> 1fr animates the panel open to its natural height */}
+      <div
+        id="activity-calendar-panel"
+        inert={open ? undefined : ''}
+        style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows 0.25s ease' }}
+      >
+      <div style={{ overflow: 'hidden', minHeight: 0 }}>
+      <div style={{ padding: '0 8px 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <button type="button" aria-label="Previous month" style={monthBtn} onClick={() => setViewMonth(shiftMonth(viewMonth, -1))}>‹</button>
         <span style={{ fontSize: 14, fontWeight: 600, color: '#e2e8f0' }}>{monthLabel}</span>
@@ -132,6 +174,9 @@ export default function ActivityCalendar({ logs, selectedDate, onSelect }) {
             </span>
           );
         })}
+      </div>
+      </div>
+      </div>
       </div>
     </div>
   );
