@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { shiftDate, today } from './calendarDate.js';
+import ActivityCalendar from './ActivityCalendar.jsx';
 
 const NAV_BTN_CSS = `
 .nav-btn {
@@ -233,6 +234,16 @@ export default function LogForm() {
 
   // Load today's log on mount
   useEffect(() => { loadDate(today()); }, [loadDate]);
+
+  // All logs, for the activity calendar highlights
+  const [allLogs, setAllLogs] = useState([]);
+  const refreshLogs = useCallback(() => {
+    fetch('/api/logs')
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setAllLogs)
+      .catch(() => {});
+  }, []);
+  useEffect(() => { refreshLogs(); }, [refreshLogs]);
   const [confirmEdit, setConfirmEdit] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [confetti, setConfetti] = useState([]);
@@ -290,6 +301,7 @@ export default function LogForm() {
       if (!res.ok) throw new Error();
       setIsEditing(true);
       setStatus('ok');
+      refreshLogs();
     } catch {
       setStatus('err');
     } finally {
@@ -332,6 +344,7 @@ export default function LogForm() {
             className="nav-btn"
           >›</button>
         </div>
+        <ActivityCalendar logs={allLogs} selectedDate={form.log_date} onSelect={loadDate} />
       </div>
 
       <div style={field.row}>
