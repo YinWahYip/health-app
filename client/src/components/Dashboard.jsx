@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DATE_RANGES, fillDateRange, filterLogsByRange, getDateRange } from './dateRange.js';
 import { averageStepsByWeekday } from './weekdaySteps.js';
+import { today } from './calendarDate.js';
 import {
   LineChart, Line, BarChart, Bar, LabelList, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid, ReferenceLine, ReferenceArea,
@@ -177,8 +178,10 @@ export default function Dashboard() {
     const hours = parseInt(minutesWalked) / 60;
     return Math.round(3.5 * weightKg * hours);
   }
-  const todayLog = filledLogs[0]; // most recent
-  const todayCalories = calcCalories(todayLog?.minutes_walked, todayLog?.weight);
+  // Only today's entry (Central Time) counts for the "today" stats; no entry -> "—".
+  // Calories fall back to your latest weight if today's log has none.
+  const todayLog = filledLogs.find((r) => r.log_date.slice(0, 10) === today());
+  const todayCalories = calcCalories(todayLog?.minutes_walked, todayLog?.weight ?? latestWeight);
   const currentBMI = calcBMI(latestWeight);
   const bmiCategory = currentBMI ? getBMICategory(parseFloat(currentBMI)) : null;
 
